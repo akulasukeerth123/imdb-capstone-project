@@ -29,25 +29,19 @@ def download_file(url, path):
 
 
 def download_datasets():
-    """
-    Downloads the IMDb title basics and ratings datasets if they are missing.
-    """
     download_file(TITLE_BASICS_URL, TITLE_BASICS_PATH)
     download_file(TITLE_RATINGS_URL, TITLE_RATINGS_PATH)
 
 
 def load_ratings_map():
     """
-    Loads IMDb title ratings into a dictionary.
+    Loads IMDb ratings into a dictionary.
 
     Key:
         tconst
 
     Value:
-        {
-            averageRating: float,
-            numVotes: int
-        }
+        averageRating and numVotes
     """
     global _ratings_cache
 
@@ -76,21 +70,12 @@ def load_ratings_map():
 
 def load_movie_records(limit=None):
     """
-    Loads IMDb movie records and joins title data with rating data.
+    Loads IMDb title records and joins title metadata with rating data.
 
-    Only records that satisfy the following conditions are kept:
-    - titleType is movie
-    - startYear is known
-    - genres are known
-    - rating information exists
+    This version does NOT restrict records to titleType == movie.
+    It includes movies, TV series, TV episodes, shorts, and other rated IMDb titles.
 
-    Each returned record contains:
-    - tconst
-    - primaryTitle
-    - startYear
-    - genres
-    - averageRating
-    - numVotes
+    This gives a larger dataset for large-scale benchmarking.
     """
     download_datasets()
 
@@ -103,9 +88,6 @@ def load_movie_records(limit=None):
         for row in reader:
             tconst = row["tconst"]
 
-            if row["titleType"] != "movie":
-                continue
-
             if row["startYear"] == "\\N":
                 continue
 
@@ -117,6 +99,7 @@ def load_movie_records(limit=None):
 
             record = {
                 "tconst": tconst,
+                "titleType": row["titleType"],
                 "primaryTitle": row["primaryTitle"],
                 "startYear": row["startYear"],
                 "genres": [genre.strip() for genre in row["genres"].split(",")],

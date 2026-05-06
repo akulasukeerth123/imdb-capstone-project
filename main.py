@@ -30,8 +30,7 @@ def print_results(results):
 def main():
     print("Loading IMDb movie and rating datasets...")
     records = load_movie_records(limit=DEFAULT_LIMIT)
-    print(f"Loaded {len(records)} movie records with ratings.")
-
+    print(f"Loaded {len(records)} IMDb title records with ratings.")
     genre = input("Enter genre: ").strip()
     year = input("Enter year: ").strip()
 
